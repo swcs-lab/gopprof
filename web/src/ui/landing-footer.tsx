@@ -2,6 +2,7 @@ import { decompressFrames, type ParsedFrame, parseGIF } from 'gifuct-js';
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { CoffeeButton } from './coffee-button';
 
 const repository = 'https://github.com/atharvamhaske/gofunc';
 export function LandingFooter() {
@@ -166,6 +167,7 @@ export function LandingFooter() {
             <Link to="/lab/challenges">Challenges</Link>
             <Link to="/lab/tools">Runtime tools</Link>
             <Link to="/vs/go-tool-trace">Compare</Link>
+            <Link to="/blog">Blog</Link>
           </div>
           <div>
             <span>Build</span>
@@ -176,6 +178,16 @@ export function LandingFooter() {
             </a>
             <a href={repository}>
               GitHub <ArrowUpRight size={13} />
+            </a>
+            <Link to={{ search: '?view=agent' }}>Agent view</Link>
+          </div>
+          <div>
+            <span>Support</span>
+            <a href="https://github.com/sponsors/atharvamhaske">
+              Sponsor <ArrowUpRight size={13} />
+            </a>
+            <a href="https://buymeacoffee.com/atharvamhaz">
+              Buy me a coffee <ArrowUpRight size={13} />
             </a>
           </div>
           <div>
@@ -198,11 +210,14 @@ export function LandingFooter() {
         </div>
       </div>
       <div className="footer-bottom pt-3!">
-        <div className="footer-maker gap-0!">
-          <span>
-            Curated by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a>
-          </span>
-          <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="footer-maker gap-0!">
+            <span>
+              Curated by <a href="https://github.com/atharvamhaske">Atharva Mhaske</a>
+            </span>
+            <span className="footer-note">© {new Date().getFullYear()} All Rights Reserved</span>
+          </div>
+          <CoffeeButton className="min-h-9! px-3! py-1.5! text-[13px]!" />
         </div>
         <span className="flex flex-wrap gap-x-3">
           <a href="https://github.com/egonelbre/gophers">Gophers by Egon Elbre · CC0</a>

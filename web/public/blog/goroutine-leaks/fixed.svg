@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1" />
+    </pattern>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#111" />
+      <circle cx="5.5" cy="5" r="0.9" fill="#111" />
+    </pattern>
+    <pattern id="stippleLight" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="0.9" fill="#111" />
+    </pattern>
+    <pattern id="accentDots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.7" fill="#2563eb" />
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="50%" r="50%">
+      <stop offset="0.3" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </radialGradient>
+    <linearGradient id="up" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0.05" stop-color="#fff" />
+      <stop offset="1" stop-color="#000" />
+    </linearGradient>
+    <mask id="puddleMask" maskContentUnits="userSpaceOnUse">
+      <ellipse cx="780" cy="730" rx="540" ry="52" fill="url(#fade)" />
+    </mask>
+    <mask id="sprayMask" maskContentUnits="userSpaceOnUse">
+      <rect x="900" y="160" width="200" height="140" fill="url(#up)" />
+    </mask>
+  </defs>
+
+  <rect width="1600" height="900" fill="#fff" />
+
+  <g id="crop" stroke="#9ca3af" stroke-width="1.5" fill="none">
+    <path d="M48 78 V48 H78 M1522 48 H1552 V78 M1552 822 V852 H1522 M78 852 H48 V822" />
+    <path d="M26 30 H38 M32 24 V36 M1562 30 H1574 M1568 24 V36 M1562 870 H1574 M1568 864 V876 M26 870 H38 M32 864 V876" />
+  </g>
+
+  <g id="ground">
+    <ellipse cx="1330" cy="672" rx="76" ry="14" fill="url(#stippleLight)" />
+  </g>
+
+  <g id="pipe" fill="none" stroke-linejoin="round">
+    <path id="run" d="M250 536 H690 Q730 536 730 496 V356 Q730 316 770 316 H1290 Q1330 316 1330 356 V650" stroke="#111" stroke-width="38" />
+    <path d="M250 536 H690 Q730 536 730 496 V356 Q730 316 770 316 H1290 Q1330 316 1330 356 V650" stroke="#fff" stroke-width="32" />
+    <path d="M250 536 H690 Q730 536 730 496 V356 Q730 316 770 316 H1290 Q1330 316 1330 356 V650" stroke="url(#hatch)" stroke-width="11" transform="translate(7 9)" />
+    <path d="M250 536 H690 Q730 536 730 496 V356 Q730 316 770 316 H1290 Q1330 316 1330 356 V650" stroke="#111" stroke-width="1.5" transform="translate(0 -8)" opacity="0.5" />
+  </g>
+
+  <g id="fittings" stroke="#111" stroke-linejoin="round" stroke-width="3">
+    <rect x="232" y="510" width="26" height="52" rx="3" fill="#fff" />
+    <rect x="232" y="510" width="26" height="52" rx="3" fill="url(#stipple)" stroke="none" />
+    <rect x="470" y="510" width="32" height="52" rx="3" fill="#fff" />
+    <rect x="470" y="510" width="32" height="52" rx="3" fill="url(#stippleLight)" stroke="none" />
+    <rect x="704" y="414" width="52" height="32" rx="3" fill="#fff" />
+    <rect x="704" y="414" width="52" height="32" rx="3" fill="url(#stippleLight)" stroke="none" />
+    <rect x="984" y="290" width="34" height="52" rx="3" fill="#fff" />
+    <rect x="984" y="290" width="34" height="52" rx="3" fill="url(#stippleLight)" stroke="none" />
+    <rect x="1304" y="470" width="52" height="30" rx="3" fill="url(#stipple)" />
+    <rect x="1294" y="646" width="72" height="18" rx="3" fill="#fff" />
+    <rect x="1150" y="292" width="40" height="48" rx="4" fill="#fff" />
+    <rect x="1150" y="292" width="40" height="48" rx="4" fill="url(#stipple)" stroke="none" />
+    <rect x="1162" y="240" width="16" height="52" fill="#fff" />
+    <ellipse cx="1170" cy="236" rx="58" ry="14" fill="url(#accentDots)" stroke="#2563eb" />
+    <ellipse cx="1170" cy="236" rx="42" ry="9" fill="#fff" stroke="#2563eb" stroke-width="1.5" />
+    <path d="M1112 236 H1228 M1170 222 V250" fill="none" stroke="#2563eb" stroke-width="2" />
+    <circle cx="1170" cy="236" r="6" fill="url(#stipple)" stroke-width="2" />
+  </g>
+
+  <g id="turn" fill="none" stroke="#2563eb" stroke-linecap="round">
+    <path d="M1096 214 A84 30 0 0 1 1244 214" stroke-width="3" stroke-dasharray="1 9" />
+    <path d="M1236 202 L1246 215 L1230 220" stroke-width="3" stroke-linejoin="round" />
+  </g>
+</svg>

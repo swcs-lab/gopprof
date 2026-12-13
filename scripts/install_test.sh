@@ -127,8 +127,9 @@ check "release without a version command installs" "$(install v1.0.0 | grep -c '
 check "pinning an older release replaces lab-ui" "$(cat "$prefix/share/gofunc/lab-ui/index.html")" "v1.0.0"
 
 relative_prefix="local tools' install"
-result=$(cd "$work" && unset SHELL && install 9.9.10 "$relative_prefix")
-check "unset SHELL falls back to .profile" "$(printf '%s\n' "$result" | grep -c 'Add this line to ~/.profile:')" "1"
+# macOS sh (bash) refills an unset SHELL from the login account, so test the fallback with an unknown shell.
+result=$(cd "$work" && export SHELL=/nonexistent/othersh && install 9.9.10 "$relative_prefix")
+check "unknown SHELL falls back to .profile" "$(printf '%s\n' "$result" | grep -c 'Add this line to ~/.profile:')" "1"
 path_line=$(printf '%s\n' "$result" | grep '^  export PATH=')
 check "printed PATH line works from another directory" \
 	"$(sh -c "$path_line; command -v gofunc")" "$work/$relative_prefix/bin/gofunc"

@@ -83,6 +83,18 @@
       "destination": "/lab/:view/index.html"
     },
     {
+      "source": "/blog",
+      "destination": "/blog/index.html"
+    },
+    {
+      "source": "/blog/tag/:tag",
+      "destination": "/blog/tag/:tag/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug/index.html"
+    },
+    {
       "source": "/vs/:id",
       "destination": "/vs/:id/index.html"
     },

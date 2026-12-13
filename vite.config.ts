@@ -1,12 +1,23 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
 import labs from './internal/labs/catalog.json' with { type: 'json' };
+import {
+  allTags,
+  type BlogPost,
+  formatDate,
+  parsePost,
+  publishedPosts,
+  tagSlug,
+} from './web/src/blog/parse.ts';
 import challenges from './web/src/challenges.json' with { type: 'json' };
 import { type Comparison, comparisons } from './web/src/compare-content.ts';
 import {
+  blogMeta,
+  blogTagMeta,
   challengeMeta,
   challengeSlug,
   labMeta,
@@ -70,6 +81,7 @@ function breadcrumbs(path: string, meta: Meta) {
   if (path.startsWith('/labs/')) trail.push([`${site}/lab/learn`, pageMeta('/lab/learn').name]);
   if (path.startsWith('/challenges/'))
     trail.push([`${site}/lab/challenges`, pageMeta('/lab/challenges').name]);
+  if (path.startsWith('/blog/')) trail.push([`${site}/blog`, 'Blog']);
   trail.push([meta.url, meta.name]);
   return {
     '@type': 'BreadcrumbList',
@@ -290,15 +302,121 @@ function comparePage(comparison: Comparison): Page {
   return { path, meta, body: parts.join(''), schema, lastmod, text };
 }
 
+const posts = publishedPosts(
+  readdirSync('web/src/blog/posts')
+    .filter((file) => file.endsWith('.md'))
+    .map((file) =>
+      parsePost(file.slice(0, -3), readFileSync(`web/src/blog/posts/${file}`, 'utf8')),
+    ),
+);
+
+function postCard(post: BlogPost) {
+  return `<li>${link(`/blog/${post.slug}`, post.title)}: ${escapeHTML(post.description)} (${formatDate(post.date)})</li>`;
+}
+
+function blogIndexPage(tag?: string): Page {
+  const meta = tag ? blogTagMeta(tag, tagSlug(tag)) : pageMeta('/blog');
+  const path = tag ? `/blog/tag/${tagSlug(tag)}` : '/blog';
+  const shown = tag ? posts.filter((post) => post.tags.includes(tag)) : posts;
+  const body = [
+    `<h1>${escapeHTML(meta.name)}</h1>`,
+    `<p>${escapeHTML(meta.description)}</p>`,
+    `<ul>${shown.map(postCard).join('')}</ul>`,
+    `<h2>Topics</h2>${list(allTags(posts).map((item) => link(`/blog/tag/${tagSlug(item)}`, item)))}`,
+  ].join('');
+  const schema: object[] = [
+    breadcrumbs(path, meta),
+    {
+      '@type': tag ? 'CollectionPage' : 'Blog',
+      name: meta.name,
+      description: meta.description,
+      url: meta.url,
+      blogPost: shown.map((post) => ({
+        '@type': 'BlogPosting',
+        headline: post.title,
+        url: `${site}/blog/${post.slug}`,
+      })),
+    },
+  ];
+  return {
+    path,
+    meta,
+    body,
+    schema,
+    lastmod: shown
+      .map((post) => post.updated ?? post.date)
+      .sort()
+      .at(-1),
+    text: meta.description,
+  };
+}
+
+function blogPostPage(post: BlogPost): Page {
+  const meta = blogMeta(post);
+  const path = `/blog/${post.slug}`;
+  const body = [
+    `<h1>${escapeHTML(post.title)}</h1>`,
+    `<p>${escapeHTML(post.description)}</p>`,
+    `<p>${formatDate(post.date)}. Topics: ${post.tags.map((tag) => link(`/blog/tag/${tagSlug(tag)}`, tag)).join(', ')}</p>`,
+    marked.parse(post.body) as string,
+    `<p>${link('/blog', 'All blog posts')}</p>`,
+  ].join('');
+  const schema = [
+    breadcrumbs(path, meta),
+    {
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.description,
+      url: meta.url,
+      mainEntityOfPage: meta.url,
+      image: `${site}${post.image}`,
+      datePublished: post.date,
+      dateModified: post.updated ?? post.date,
+      keywords: post.tags.join(', '),
+      inLanguage: 'en',
+      author: { '@id': `${site}/#author` },
+      publisher: { '@id': `${site}/#author` },
+    },
+  ];
+  return {
+    path,
+    meta,
+    body,
+    schema,
+    lastmod: post.updated ?? post.date,
+    text: `${post.description}\n\n${post.body}`,
+  };
+}
+
 function allPages() {
   return [
-    ...pagePaths.map((path) => {
-      const comparison = comparisons.find((item) => path === `/vs/${item.id}`);
-      return comparison ? comparePage(comparison) : toolPage(path);
-    }),
+    blogIndexPage(),
+    ...allTags(posts).map((tag) => blogIndexPage(tag)),
+    ...posts.map(blogPostPage),
+    ...pagePaths
+      .filter((path) => path !== '/blog')
+      .map((path) => {
+        const comparison = comparisons.find((item) => path === `/vs/${item.id}`);
+        return comparison ? comparePage(comparison) : toolPage(path);
+      }),
     ...labs.map(labPage),
     ...challenges.map(challengePage),
   ];
+}
+
+const markdownPath = (path: string) => (path === '/' ? '/index.md' : `${path}.md`);
+const hasMarkdown = (page: Page) => Boolean(page.text) && !noindexPaths.has(page.path);
+const pageMarkdown = (page: Page) =>
+  `# ${page.meta.name}\n\nSource: ${page.meta.url}\n\n${page.text.trim().replaceAll('](/', `](${site}/`)}\n`;
+
+function llmsIndex() {
+  const blog = posts.map(
+    (post) => `- [${post.title}](${site}/blog/${post.slug}): ${post.description}`,
+  );
+  return readFileSync('web/llms.txt', 'utf8').replace(
+    '\n## Docs',
+    `\n## Blog\n\n${blog.join('\n')}\n\nEvery page also has a Markdown version at the same URL plus \`.md\`, for example ${site}/blog/${posts[0]?.slug ?? ''}.md.\n\n## Docs`,
+  );
 }
 
 function pageHTML(template: string, page: Page) {
@@ -319,7 +437,10 @@ function pageHTML(template: string, page: Page) {
     .replaceAll('__PAGE_TITLE__', escapeHTML(title))
     .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
     .replaceAll('__PAGE_URL__', escapeHTML(url))
-    .replace('</head>', `${schema}${guard}</head>`)
+    .replace(
+      '</head>',
+      `${hasMarkdown(page) ? `<link rel="alternate" type="text/markdown" href="${markdownPath(page.path)}" title="${escapeHTML(page.meta.name)} as Markdown">` : ''}${schema}${guard}</head>`,
+    )
     .replace(
       '<div id="root"></div>',
       `<div id="root"><main>${page.body}${about}${siteNav}</main></div>`,
@@ -334,6 +455,9 @@ function llmsFull(pages: Page[]) {
   const comparePages = pages.filter((page) => page.path.startsWith('/vs/'));
   const labPages = pages.filter((page) => page.path.startsWith('/labs/'));
   const challengePages = pages.filter((page) => page.path.startsWith('/challenges/'));
+  const blogPages = pages.filter((page) =>
+    posts.some((post) => page.path === `/blog/${post.slug}`),
+  );
   return `# gofunc.xyz
 
 > gofunc.xyz is a free, open source (MIT) Go runtime lab: a browser trace viewer, goroutine timeline, G-M-P scheduler view, heap and GC charts, pprof flame graphs, 46 predict-first Go concurrency labs, and a CLI with a terminal UI, an MCP server and attach for running services.
@@ -352,6 +476,10 @@ ${comparePages.map(section).join('\n\n')}
 
 ${labPages.map(section).join('\n\n')}
 
+## Blog
+
+${blogPages.map(section).join('\n\n')}
+
 ## Challenges
 
 ${challengePages.map((page) => `- ${page.meta.name}: ${page.meta.url}`).join('\n')}
@@ -362,6 +490,21 @@ function routePages(): Plugin {
   return {
     name: 'gofunc-route-pages',
     enforce: 'post',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+        if (path === '/llms.txt') {
+          response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          response.end(llmsIndex());
+          return;
+        }
+        if (!path.endsWith('.md')) return next();
+        const page = allPages().find((item) => markdownPath(item.path) === path);
+        if (!page || !hasMarkdown(page)) return next();
+        response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        response.end(pageMarkdown(page));
+      });
+    },
     configurePreviewServer(server) {
       const paths = new Set(allPages().map((page) => page.path));
       server.middlewares.use((request, _, next) => {
@@ -407,6 +550,13 @@ function routePages(): Plugin {
           source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
         });
         this.emitFile({ type: 'asset', fileName: 'llms-full.txt', source: llmsFull(pages) });
+        this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsIndex() });
+        for (const page of pages.filter(hasMarkdown))
+          this.emitFile({
+            type: 'asset',
+            fileName: markdownPath(page.path).slice(1),
+            source: pageMarkdown(page),
+          });
       },
     },
   };

@@ -3,10 +3,12 @@ import { ThemeProvider } from 'next-themes';
 import React, { lazy, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router';
+import { BlogArticle, BlogIndex } from './blog';
 import { ComparePage } from './compare';
 import { Landing, PolicyPage } from './landing';
 import { McpPage } from './mcp-page';
 import { applyMeta, pageMeta } from './route-meta';
+import { AgentView } from './ui/agent-view';
 import './style.css';
 
 const landingSections: Record<string, string> = {
@@ -34,7 +36,7 @@ function NavigationScroll() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     // Lab and challenge pages set their own metadata once their data loads.
-    if (!pathname.startsWith('/labs/') && !pathname.startsWith('/challenges/'))
+    if (!['/labs/', '/challenges/', '/blog/'].some((prefix) => pathname.startsWith(prefix)))
       applyMeta(pageMeta(pathname));
   }, [pathname]);
   useEffect(() => {
@@ -70,6 +72,7 @@ function AppRoutes() {
   return (
     <>
       <NavigationScroll />
+      <AgentView />
       {publicSite && <Analytics />}
       <Suspense
         fallback={
@@ -88,6 +91,9 @@ function AppRoutes() {
           <Route path="/data-policy" element={<PolicyPage kind="data-policy" />} />
           <Route path="/vs/:rival" element={<ComparePage />} />
           <Route path="/mcp" element={<McpPage />} />
+          <Route path="/blog" element={<BlogIndex />} />
+          <Route path="/blog/tag/:tag" element={<BlogIndex />} />
+          <Route path="/blog/:slug" element={<BlogArticle />} />
           <Route path="/lab/:view?" element={<Workspace />} />
           <Route path="/labs/:labId" element={<Workspace />} />
           <Route path="/challenges/:challengeId" element={<Workspace />} />

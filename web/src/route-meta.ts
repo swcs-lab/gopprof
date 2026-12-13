@@ -21,6 +21,10 @@ const pages: Record<string, [string, string]> = {
     'Explore gofunc',
     'Find the Go runtime lab, the setup guide, and gofunc project resources.',
   ],
+  '/blog': [
+    'gofunc Blog: Go Concurrency, Traces and pprof Guides',
+    'Guides for learning Go concurrency and debugging real programs with execution traces, pprof flame graphs and the gofunc lab.',
+  ],
   '/terms': ['Terms of use', 'Read the terms for using gofunc.'],
   '/data-policy': ['Data policy', 'Learn how gofunc handles code, captures, and local execution.'],
   '/lab': [
@@ -103,6 +107,18 @@ export function labMeta(lab: { id: string; title: string; description: string })
     `${lab.title} in Go`,
     `${lab.description} Predict the result, run real Go, and inspect the execution trace.`,
     `/labs/${lab.id}`,
+  );
+}
+
+export function blogMeta(post: { slug: string; title: string; description: string }) {
+  return meta(post.title, post.description, `/blog/${post.slug}`);
+}
+
+export function blogTagMeta(tag: string, tagPath: string) {
+  return meta(
+    `${tag} Articles`,
+    `Guides and articles about ${tag.toLowerCase()} from the gofunc blog: Go concurrency, execution traces and pprof.`,
+    `/blog/tag/${tagPath}`,
   );
 }
 
