@@ -271,3 +271,16 @@ export function saveFile(name: string, data: BlobPart, type = 'application/json'
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export const runnerUnreachable =
+  "Cannot reach the local runner. Check that it is running with this site as its allowed origin. If your browser blocked local network access, allow it in this site's settings and try again.";
+
+// fetch rejects with a bare TypeError when the runner is stopped, started for another origin, or blocked by the browser.
+export const invitedRunnerUnreachable =
+  'Cannot reach the invited runner. Check its URL and that it is online, then try again.';
+
+export function runErrorMessage(error: unknown, local = true) {
+  if (error instanceof TypeError) return local ? runnerUnreachable : invitedRunnerUnreachable;
+  if (error instanceof DOMException && error.name === 'AbortError') return 'Experiment canceled.';
+  return String(error);
+}

@@ -18,6 +18,7 @@ import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
 import { LandingLearn } from './ui/landing-learn';
 import { LandingMCP } from './ui/landing-mcp';
+import { ResourcesMenu } from './ui/resources-menu';
 import { ThemeToggle } from './ui/theme-toggle';
 import './landing.css';
 
@@ -359,6 +360,7 @@ export function LandingHeader() {
         aria-label="Main navigation"
         className="flex items-center gap-2 max-[540px]:gap-1.5 max-[380px]:gap-1"
       >
+        <ResourcesMenu className="mr-1 max-[640px]:hidden" />
         <ThemeToggle
           className={cn(
             navButton,
