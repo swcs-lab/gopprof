@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { marked } from 'marked';
@@ -34,7 +34,21 @@ type Page = {
   schema: object[];
   lastmod?: string;
   text: string;
+  image?: { url: string; alt: string };
 };
+
+const shareImage = {
+  url: 'https://gofunc.xyz/landing/share.png',
+  alt: 'The blue gopher perched on the gofunc.xyz footer wordmark. Stay curious. See what runs underneath.',
+};
+
+// Each post ships a 1200x630 og.jpg next to its cover for link previews.
+function ogImage(post: BlogPost) {
+  const path = `${post.image.slice(0, post.image.lastIndexOf('/'))}/og.jpg`;
+  if (!existsSync(`web/public${path}`))
+    throw new Error(`Blog post ${post.slug} needs a 1200x630 social image at web/public${path}`);
+  return { url: `https://gofunc.xyz${path}`, alt: post.imageAlt };
+}
 
 const site = 'https://gofunc.xyz';
 // The footer section page and the 404 page stay reachable but out of search results.
@@ -385,6 +399,7 @@ function blogPostPage(post: BlogPost): Page {
     schema,
     lastmod: post.updated ?? post.date,
     text: `${post.description}\n\n${post.body}`,
+    image: ogImage(post),
   };
 }
 
@@ -437,6 +452,8 @@ function pageHTML(template: string, page: Page) {
     .replaceAll('__PAGE_TITLE__', escapeHTML(title))
     .replaceAll('__PAGE_DESCRIPTION__', escapeHTML(description))
     .replaceAll('__PAGE_URL__', escapeHTML(url))
+    .replaceAll('__PAGE_IMAGE__', escapeHTML((page.image ?? shareImage).url))
+    .replaceAll('__PAGE_IMAGE_ALT__', escapeHTML((page.image ?? shareImage).alt))
     .replace(
       '</head>',
       `${hasMarkdown(page) ? `<link rel="alternate" type="text/markdown" href="${markdownPath(page.path)}" title="${escapeHTML(page.meta.name)} as Markdown">` : ''}${schema}${guard}</head>`,

@@ -2,8 +2,8 @@ import { comparisons } from './compare-content';
 
 const pages: Record<string, [string, string]> = {
   '/': [
-    'Go Runtime Visualizer and Execution Trace Viewer',
-    'Learn Go concurrency by seeing it: visualize goroutines, execution traces, pprof flamegraphs, and the G-M-P scheduler in a free Golang lab.',
+    'Goroutine Visualizer and Go Execution Trace Viewer',
+    'Visualize goroutines, Go execution traces, pprof flame graphs and the G-M-P scheduler in a free, open source Golang lab. A go tool trace alternative that runs in your browser.',
   ],
   '/inside': [
     'Inside the Go Runtime Lab',
@@ -28,11 +28,11 @@ const pages: Record<string, [string, string]> = {
   '/terms': ['Terms of use', 'Read the terms for using gofunc.'],
   '/data-policy': ['Data policy', 'Learn how gofunc handles code, captures, and local execution.'],
   '/lab': [
-    'Go Execution Trace Viewer in the Browser',
-    'Open a Go execution trace or pprof profile in the browser without uploading it, or run a Go concurrency experiment and inspect its goroutines.',
+    'Go Execution Trace Viewer and go tool trace Alternative',
+    'Open a Go execution trace or pprof profile in the browser without uploading it, visualize every goroutine and wait reason, or run a Go concurrency experiment.',
   ],
   '/lab/timeline': [
-    'Goroutine Timeline for Go Execution Traces',
+    'Visualize Goroutines: Go Execution Trace Timeline',
     'Follow goroutine state changes, blocking, and wait reasons in a Go execution trace from runtime/trace.',
   ],
   '/lab/scheduler': [
@@ -60,8 +60,8 @@ const pages: Record<string, [string, string]> = {
     'Compare two Go execution traces side by side and see how elapsed time and wait reasons changed.',
   ],
   '/lab/interview': [
-    'Go Concurrency Interview Questions with Practice',
-    'Practice Golang concurrency and runtime interview questions on goroutines, channels, the scheduler, and garbage collection.',
+    'Golang Interview Prep: Go Concurrency Interview Questions',
+    'Golang interview preparation with practice questions on goroutines, channels, mutexes, the scheduler, and garbage collection, each backed by a runnable lab.',
   ],
   '/lab/repository': [
     'Trace and Profile a Go Repository',
@@ -76,8 +76,8 @@ const pages: Record<string, [string, string]> = {
     'Practice Golang with concurrency exercises on goroutines, channels, context cancellation, worker pools, and rate limiting.',
   ],
   '/lab/tools': [
-    'Go Runtime Tools in One Lab',
-    'Explore Go runtime tools in the lab: execution trace, pprof, benchmarks, coverage, and escape analysis.',
+    'Go Observability and Runtime Tools in One Lab',
+    'Go observability tools in one lab: execution traces, pprof profiles, benchmarks, coverage, escape analysis, and attaching to a running service.',
   ],
   ...Object.fromEntries(
     comparisons.map((c): [string, [string, string]] => [`/vs/${c.id}`, [c.name, c.description]]),
