@@ -83,7 +83,7 @@ const sparkleIn = (delay: number) => ({
   opacity: { ...fade, delay },
 });
 
-function GitHubStarLink() {
+export function GitHubStarLink() {
   const [stars, setStars] = useState(() => cachedStars()?.count);
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();

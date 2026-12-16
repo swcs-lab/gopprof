@@ -1,6 +1,14 @@
 <div align="center">
 <img src="waitlist/gopher-icon.svg" alt="gofunc logo" width="64" height="64">
 <h1>gofunc</h1>
+<p><strong>See why your goroutines are stuck. In the browser, nothing uploaded.</strong></p>
+<p>
+<a href="https://github.com/atharvamhaske/gofunc/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/atharvamhaske/gofunc"></a>
+<a href="https://pkg.go.dev/github.com/atharvamhaske/gofunc"><img alt="Go Reference" src="https://pkg.go.dev/badge/github.com/atharvamhaske/gofunc.svg"></a>
+<a href="https://goreportcard.com/report/github.com/atharvamhaske/gofunc"><img alt="Go Report Card" src="https://goreportcard.com/badge/github.com/atharvamhaske/gofunc"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/atharvamhaske/gofunc"></a>
+<a href="https://github.com/atharvamhaske/gofunc/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/atharvamhaske/gofunc"></a>
+</p>
 <p>A local Go runtime laboratory. Capture a workload from the command line, then follow its goroutines, heap growth, and sampled call stacks in a browser.</p>
 <p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a goroutine visualizer, Go execution trace viewer and pprof flame graph viewer that runs in your browser, an open source alternative to go tool trace, plus <a href="https://gofunc.xyz/lab/learn">46 labs for learning Go concurrency</a> and <a href="https://gofunc.xyz/lab/interview">Golang interview prep</a>.</p>
 <p><a href="https://gofunc.xyz/lab">Open the lab</a> · <a href="docs/RUNBOOK.md">Setup guide</a> · <a href="docs/REFERENCE.md">Technical reference</a> · <a href="https://gofunc.xyz/blog">Blog</a> · <a href="LICENSE">MIT license</a></p>

@@ -51,6 +51,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph, packageColor } from './flamegraph';
+import { GitHubStarLink } from './landing';
 import type { Event, Lab, Profile, Report, Segment } from './model';
 import {
   importJSON,
@@ -1364,16 +1365,19 @@ export default function App() {
                     : (lab?.title ?? 'Scratch experiment')}
             </h1>
           </div>
-          {!isHome && report && (
-            <button
-              type="button"
-              className="button small"
-              onClick={() => saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))}
-            >
-              <Download size={14} />
-              Export
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <GitHubStarLink />
+            {!isHome && report && (
+              <button
+                type="button"
+                className="button small"
+                onClick={() => saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))}
+              >
+                <Download size={14} />
+                Export
+              </button>
+            )}
+          </div>
         </header>
         {view === 'Compare' && demo && (
           <WorkerPoolComparison
@@ -2663,6 +2667,15 @@ export default function App() {
                               <MotionPresence present={showAnswer} kind="answer" className="answer">
                                 {lab.answer}
                               </MotionPresence>
+                              {showAnswer && (
+                                <p className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                                  Found this useful?{' '}
+                                  <a href="https://github.com/atharvamhaske/gofunc">
+                                    A star on GitHub
+                                  </a>{' '}
+                                  helps other Gophers find it.
+                                </p>
+                              )}
                               <h3>Break this pattern</h3>
                               <button
                                 type="button"
