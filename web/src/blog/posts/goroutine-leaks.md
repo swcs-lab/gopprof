@@ -6,7 +6,6 @@ imageAlt: Ink drawing of a pipeline with cracked couplings, blue water spraying 
 tags: Go concurrency, Goroutine leaks, Go execution trace, context, Tutorial
 date: 2026-12-13
 published: true
-featured: true
 ---
 
 Nothing crashed. The program printed `0`, slept for 50 milliseconds, printed one more line and exited with status 0. For that whole run a second goroutine sat blocked on a channel send that could never complete. In a program that exits, the process takes it down with everything else. In a server that runs for weeks, it stays, holding its stack and everything it references. If that code runs once per request, every request leaves another one beside it.

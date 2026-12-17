@@ -121,16 +121,13 @@ const hsl = (h: number, s: number, l: number, a = 1) => {
     : `hsl(${hue.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}% / ${a})`;
 };
 
-function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark', shell = false) {
+function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark') {
   const [h, s, l] = hexToHsl(accent);
   const tint = (lightness: number, sat = s) => hsl(h, sat, lightness);
   const dark = mode !== 'light';
   const accentTone = dark
     ? tint(Math.min(Math.max(l, 56), 70))
     : tint(Math.min(Math.max(l, 38), 50));
-  // light mode just flips the lightness ramp
-  const ramp = (lightness: number) => (dark ? lightness : 100 - lightness);
-
   const colors = dark
     ? {
         accent: accentTone,
@@ -163,45 +160,20 @@ function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark', shell = fal
   const theme: PrismTheme = {
     plain: { color: colors.plain, backgroundColor: 'transparent' },
     styles: [
-      {
-        types: ['comment', 'prolog', 'doctype', 'cdata'],
-        style: { color: tint(ramp(42), s * 0.35), fontStyle: 'italic' },
-      },
-      { types: ['punctuation'], style: { color: tint(ramp(62), s * 0.3) } },
-      { types: ['operator', 'combinator'], style: { color: tint(ramp(70), s * 0.4) } },
-      {
-        types: ['keyword', 'selector', 'atrule', 'important', 'tag'],
-        style: { color: accentTone },
-      },
-      { types: ['string', 'char', 'inserted', 'url'], style: { color: tint(ramp(76)) } },
-      { types: ['function'], style: { color: tint(ramp(88), s * 0.5) } },
-      { types: ['attr-name'], style: { color: tint(ramp(78), s * 0.7), fontStyle: 'italic' } },
-      {
-        types: ['number', 'boolean', 'constant', 'symbol', 'deleted'],
-        style: { color: tint(ramp(70)) },
-      },
-      {
-        types: ['class-name', 'maybe-class-name', 'builtin'],
-        style: { color: tint(ramp(93), s * 0.35) },
-      },
-      { types: ['property', 'variable', 'parameter'], style: { color: tint(ramp(97), s * 0.15) } },
-      { types: ['regex'], style: { color: tint(ramp(72), s * 0.6) } },
-    ],
-  };
-
-  if (shell) {
-    theme.styles = [
-      { types: ['comment'], style: { color: dark ? '#9ca3af' : '#6b7280' } },
+      { types: ['comment'], style: { color: dark ? '#9ca3af' : '#6b7280', fontStyle: 'italic' } },
       { types: ['function', 'builtin', 'keyword'], style: { color: dark ? '#93c5fd' : '#1d4ed8' } },
-      { types: ['string', 'url'], style: { color: dark ? '#86efac' : '#15803d' } },
+      { types: ['string', 'char', 'url'], style: { color: dark ? '#86efac' : '#15803d' } },
       {
-        types: ['variable', 'assign-left', 'environment'],
+        types: ['variable', 'assign-left', 'environment', 'class-name'],
         style: { color: dark ? '#c4b5fd' : '#7e22ce' },
       },
-      { types: ['parameter', 'number', 'boolean'], style: { color: dark ? '#fcd34d' : '#92400e' } },
+      {
+        types: ['parameter', 'number', 'boolean', 'constant'],
+        style: { color: dark ? '#fcd34d' : '#92400e' },
+      },
       { types: ['operator', 'punctuation'], style: { color: dark ? '#d1d5db' : '#4b5563' } },
-    ];
-  }
+    ],
+  };
 
   return { colors, theme };
 }
@@ -349,11 +321,7 @@ export function CodeBlock({
   const safeLanguage = typeof language === 'string' ? language : 'go';
   const pageMode = useSyncExternalStore(subscribeToPageMode, resolvePageMode, serverMode);
   const safeMode = mode === 'light' || mode === 'dark' ? mode : pageMode;
-  const shell = ['bash', 'shell', 'sh'].includes(safeLanguage);
-  const { colors, theme } = useMemo(
-    () => buildTheme(accent, safeMode, shell),
-    [accent, safeMode, shell],
-  );
+  const { colors, theme } = useMemo(() => buildTheme(accent, safeMode), [accent, safeMode]);
   const trimmed = useMemo(() => {
     const source = typeof code === 'string' ? code : String(code ?? '');
     return source

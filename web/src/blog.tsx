@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Clock, UserRound } from 'lucide-react';
-import { marked } from 'marked';
+import { marked, type Token } from 'marked';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
@@ -15,6 +15,7 @@ import { posts } from './blog/posts';
 import { LandingHeader, LandingPrompt } from './landing';
 import { cn } from './lib/utils';
 import { applyMeta, blogMeta, blogTagMeta, pageMeta } from './route-meta';
+import { CodeBlock } from './ui/code-block';
 import { HookSidebar } from './ui/hook-sidebar';
 import { LandingFooter } from './ui/landing-footer';
 
@@ -142,7 +143,7 @@ export function BlogIndex() {
   const tags = allTags(posts);
   const tag = tagParam ? tags.find((item) => tagSlug(item) === tagParam) : undefined;
   const shown = tag ? posts.filter((post) => post.tags.includes(tag)) : posts;
-  const featured = tag ? undefined : (shown.find((post) => post.featured) ?? shown[0]);
+  const featured = tag ? undefined : shown[0];
   const rest = shown.filter((post) => post !== featured);
   useEffect(() => {
     applyMeta(tag ? blogTagMeta(tag, tagSlug(tag)) : pageMeta('/blog'));
@@ -276,10 +277,35 @@ function ReadingProgress({ headings, index, progress, inView }: Reading) {
   );
 }
 
+type Chunk = { html: string } | { code: string; lang: string };
+
+// Fenced code renders with CodeBlock; everything between stays Markdown HTML.
+function chunks(body: string): Chunk[] {
+  const tokens = marked.lexer(body);
+  const out: Chunk[] = [];
+  let run: Token[] = [];
+  const flush = () => {
+    if (run.length) out.push({ html: marked.parser(Object.assign(run, { links: tokens.links })) });
+    run = [];
+  };
+  for (const token of tokens) {
+    if (token.type !== 'code') {
+      run.push(token);
+      continue;
+    }
+    flush();
+    out.push({ code: token.text, lang: token.lang || 'text' });
+  }
+  flush();
+  return out;
+}
+
+const codeNames: Record<string, string> = { bash: 'Terminal', text: 'Output' };
+
 export function BlogArticle() {
   const { slug } = useParams();
   const post = posts.find((item) => item.slug === slug);
-  const html = useMemo(() => (post ? (marked.parse(post.body) as string) : ''), [post]);
+  const body = useMemo(() => (post ? chunks(post.body) : []), [post]);
   const content = useRef<HTMLDivElement>(null);
   const reading = useReading(content);
   const reduceMotion = useReducedMotion();
@@ -352,10 +378,28 @@ export function BlogArticle() {
           )}
           <div
             ref={content}
-            className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:scroll-mt-6 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_pre]:mb-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-4 [&_pre]:text-[14px] [&_pre]:leading-[1.7] dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+            className="text-[16px] leading-[1.8] text-neutral-700 dark:text-neutral-300 [&_a]:text-blue-600 [&_a]:underline-offset-4 hover:[&_a]:underline dark:[&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-neutral-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] dark:[&_code]:bg-neutral-800 [&_h2]:mt-12 [&_h2]:scroll-mt-6 [&_h2]:mb-4 [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-neutral-900 dark:[&_h2]:text-neutral-100 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-[18px] [&_h3]:font-medium [&_h3]:text-neutral-900 dark:[&_h3]:text-neutral-100 [&_img]:my-6 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 dark:[&_img]:border-neutral-800 [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
+          >
+            {body.map((chunk, index) =>
+              'html' in chunk ? (
+                <div
+                  key={index}
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: posts are Markdown files committed to this repo.
+                  dangerouslySetInnerHTML={{ __html: chunk.html }}
+                />
+              ) : (
+                <CodeBlock
+                  key={index}
+                  className="mb-6"
+                  code={chunk.code}
+                  language={chunk.lang}
+                  filename={codeNames[chunk.lang]}
+                  accent="#2563eb"
+                  showLineNumbers={chunk.lang === 'go'}
+                />
+              ),
+            )}
+          </div>
         </article>
         <ReadingProgress {...reading} />
         {related.length > 0 && (
