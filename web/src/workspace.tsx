@@ -51,8 +51,18 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Challenges } from './challenges';
 import { Flamegraph, packageColor } from './flamegraph';
+import { GitHubStarLink } from './landing';
 import type { Event, Lab, Profile, Report, Segment } from './model';
-import { importJSON, modes, ns, saveFile, waitingTime } from './model';
+import {
+  importJSON,
+  invitedRunnerUnreachable,
+  modes,
+  ns,
+  runErrorMessage,
+  runnerUnreachable,
+  saveFile,
+  waitingTime,
+} from './model';
 import { applyMeta, labMeta } from './route-meta';
 import { hostedModes, ToolEvidence, toolHelp } from './tooling';
 import { CopyButton } from './ui/code-block';
@@ -694,11 +704,7 @@ export default function App() {
       setPaired({ url: url.origin, token });
       setSettings(false);
     } catch (e) {
-      setError(
-        e instanceof TypeError
-          ? "Cannot reach the local runner. Check that it is running with this site as its allowed origin. If your browser blocked local network access, allow it in this site's settings and try again."
-          : String(e),
-      );
+      setError(e instanceof TypeError ? runnerUnreachable : String(e));
     } finally {
       setConnecting(false);
     }
@@ -862,6 +868,7 @@ export default function App() {
     setBusy(true);
     setError('');
     controller.current = new AbortController();
+    const pairing = paired;
     try {
       let request: Record<string, unknown> = {
         mode,
@@ -909,9 +916,11 @@ export default function App() {
       if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
       accept(importJSON(data));
     } catch (e) {
-      setError(
-        e instanceof DOMException && e.name === 'AbortError' ? 'Experiment canceled.' : String(e),
-      );
+      const message = runErrorMessage(e, local);
+      // The runner is gone, so drop the pairing this request used, unless a newer one replaced it.
+      if (message === runnerUnreachable && pairing)
+        setPaired((current) => (current === pairing ? undefined : current));
+      setError(message);
     } finally {
       setBusy(false);
       controller.current = null;
@@ -1356,16 +1365,19 @@ export default function App() {
                     : (lab?.title ?? 'Scratch experiment')}
             </h1>
           </div>
-          {!isHome && report && (
-            <button
-              type="button"
-              className="button small"
-              onClick={() => saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))}
-            >
-              <Download size={14} />
-              Export
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <GitHubStarLink />
+            {!isHome && report && (
+              <button
+                type="button"
+                className="button small"
+                onClick={() => saveFile('experiment.gofunc.json', JSON.stringify(report, null, 2))}
+              >
+                <Download size={14} />
+                Export
+              </button>
+            )}
+          </div>
         </header>
         {view === 'Compare' && demo && (
           <WorkerPoolComparison
@@ -1499,14 +1511,17 @@ export default function App() {
                   <p className="m-0! text-[13px]! font-medium! leading-5! text-neutral-900! dark:text-neutral-100!">
                     {error.startsWith('To execute,')
                       ? 'Connect a runner to execute Go'
-                      : 'Could not complete this action'}
+                      : [runnerUnreachable, invitedRunnerUnreachable].includes(error)
+                        ? 'Runner not reachable'
+                        : 'Could not complete this action'}
                   </p>
                   <p className="m-0! mt-1! text-[12px]! leading-5! text-neutral-500! dark:text-neutral-400! [overflow-wrap:anywhere]">
                     {error.startsWith('To execute,')
                       ? 'Use your local runner or an invited runner. Imported captures stay in this browser.'
                       : error}
                   </p>
-                  {error.startsWith('To execute,') && (
+                  {(error.startsWith('To execute,') ||
+                    [runnerUnreachable, invitedRunnerUnreachable].includes(error)) && (
                     <button
                       type="button"
                       className="mt-3 inline-flex min-h-[32px] items-center gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-1 text-[12px]! font-medium! text-blue-600! dark:text-neutral-100! shadow-sm hover:bg-blue-50 dark:hover:bg-neutral-800"
@@ -2652,6 +2667,15 @@ export default function App() {
                               <MotionPresence present={showAnswer} kind="answer" className="answer">
                                 {lab.answer}
                               </MotionPresence>
+                              {showAnswer && (
+                                <p className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                                  Found this useful?{' '}
+                                  <a href="https://github.com/atharvamhaske/gofunc">
+                                    A star on GitHub
+                                  </a>{' '}
+                                  helps other Gophers find it.
+                                </p>
+                              )}
                               <h3>Break this pattern</h3>
                               <button
                                 type="button"

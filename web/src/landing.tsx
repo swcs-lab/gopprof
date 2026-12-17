@@ -18,6 +18,7 @@ import { LandingFAQ } from './ui/landing-faq';
 import { LandingFooter } from './ui/landing-footer';
 import { LandingLearn } from './ui/landing-learn';
 import { LandingMCP } from './ui/landing-mcp';
+import { ResourcesMenu } from './ui/resources-menu';
 import { ThemeToggle } from './ui/theme-toggle';
 import './landing.css';
 
@@ -82,7 +83,7 @@ const sparkleIn = (delay: number) => ({
   opacity: { ...fade, delay },
 });
 
-function GitHubStarLink() {
+export function GitHubStarLink() {
   const [stars, setStars] = useState(() => cachedStars()?.count);
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -184,7 +185,16 @@ function GitHubStarLink() {
   );
 }
 
-function LandingPrompt() {
+// GitHub Sponsors heart, from Primer Octicons (MIT).
+function SponsorHeart({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z" />
+    </svg>
+  );
+}
+
+export function LandingPrompt() {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -230,16 +240,16 @@ function LandingPrompt() {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss lab prompt"
+        aria-label="Dismiss sponsor prompt"
         className="absolute top-1 right-1 grid size-10 place-items-center rounded-xl text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 focus-visible:outline-2"
       >
         <X size={15} />
       </button>
       <h2 id="landing-prompt-title" className="mt-2 text-base font-semibold">
-        Try a Go experiment
+        Support gofunc
       </h2>
       <p className="mt-1 text-sm leading-snug text-neutral-600 dark:text-neutral-400">
-        Follow a goroutine through its first run.
+        gofunc is free and open source. Sponsoring keeps it that way.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <a href={repository} aria-label="Star gofunc on GitHub" className={socialAction}>
@@ -252,12 +262,16 @@ function LandingPrompt() {
         >
           <span aria-hidden="true">𝕏</span> Follow
         </a>
-        <Link
-          to="/lab"
-          className="landing-button primary col-span-2 mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-accent)]"
+        <a
+          href="https://github.com/sponsors/atharvamhaske"
+          className={cn(
+            socialAction,
+            'group col-span-2 mt-1 ring-1 ring-neutral-200 dark:ring-neutral-700',
+          )}
         >
-          Try now <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
+          <SponsorHeart className="size-4 text-[#bf3989] transition-transform duration-150 ease-out group-hover:scale-110 motion-reduce:transition-none dark:text-[#db61a2]" />
+          Sponsor on GitHub
+        </a>
       </div>
     </motion.aside>
   );
@@ -346,6 +360,7 @@ export function LandingHeader() {
         aria-label="Main navigation"
         className="flex items-center gap-2 max-[540px]:gap-1.5 max-[380px]:gap-1"
       >
+        <ResourcesMenu className="mr-1 max-[640px]:hidden" />
         <ThemeToggle
           className={cn(
             navButton,

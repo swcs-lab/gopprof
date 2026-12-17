@@ -37,13 +37,19 @@
       ],
       "destination": "https://gofunc.xyz/:path*",
       "permanent": true
+    },
+    {
+      "source": "/wt",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/landing/stovepipe-hat.svg",
+      "permanent": true
     }
   ],
   "rewrites": [
-    {
-      "source": "/wt",
-      "destination": "/index.html"
-    },
     {
       "source": "/inside",
       "destination": "/inside/index.html"
@@ -77,6 +83,18 @@
       "destination": "/lab/:view/index.html"
     },
     {
+      "source": "/blog",
+      "destination": "/blog/index.html"
+    },
+    {
+      "source": "/blog/tag/:tag",
+      "destination": "/blog/tag/:tag/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug/index.html"
+    },
+    {
       "source": "/vs/:id",
       "destination": "/vs/:id/index.html"
     },
@@ -87,10 +105,6 @@
     {
       "source": "/challenges/:id",
       "destination": "/challenges/:id/index.html"
-    },
-    {
-      "source": "/lab/:view",
-      "destination": "/index.html"
     }
   ]
 }

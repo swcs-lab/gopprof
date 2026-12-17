@@ -30,17 +30,15 @@
     <meta property="og:title" content="__PAGE_TITLE__">
     <meta property="og:description" content="__PAGE_DESCRIPTION__">
     <meta property="og:url" content="__PAGE_URL__">
-    <meta property="og:image" content="https://gofunc.xyz/landing/share.png">
+    <meta property="og:image" content="__PAGE_IMAGE__">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta
-      property="og:image:alt"
-      content="The blue gopher perched on the gofunc.xyz footer wordmark. Stay curious. See what runs underneath."
-    >
+    <meta property="og:image:alt" content="__PAGE_IMAGE_ALT__">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="__PAGE_TITLE__">
     <meta name="twitter:description" content="__PAGE_DESCRIPTION__">
-    <meta name="twitter:image" content="https://gofunc.xyz/landing/share.png">
+    <meta name="twitter:image" content="__PAGE_IMAGE__">
+    <meta name="twitter:image:alt" content="__PAGE_IMAGE_ALT__">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -50,16 +48,19 @@
             "@id": "https://gofunc.xyz/#website",
             "url": "https://gofunc.xyz/",
             "name": "gofunc",
+            "alternateName": "gofunc.xyz",
             "publisher": { "@id": "https://gofunc.xyz/#author" }
           },
           {
             "@type": "SoftwareApplication",
             "name": "gofunc",
+            "alternateName": "gofunc.xyz",
             "url": "https://gofunc.xyz/",
             "description": "Free, open source Go runtime laboratory for visualizing goroutines, Go execution traces, pprof flamegraphs, heap growth, and the G-M-P scheduler.",
+            "disambiguatingDescription": "The Go runtime lab and trace viewer at gofunc.xyz by Atharva Mhaske, not the unrelated Go libraries that are also named gofunc.",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS, Linux",
-            "softwareVersion": "0.2.3",
+            "isAccessibleForFree": true,
             "license": "https://opensource.org/licenses/MIT",
             "codeRepository": "https://github.com/atharvamhaske/gofunc",
             "sameAs": ["https://github.com/atharvamhaske/gofunc", "https://pkg.go.dev/github.com/atharvamhaske/gofunc"],

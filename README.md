@@ -1,10 +1,33 @@
 <div align="center">
 <img src="waitlist/gopher-icon.svg" alt="gofunc logo" width="64" height="64">
 <h1>gofunc</h1>
+<p><strong>See why your goroutines are stuck. In the browser, nothing uploaded.</strong></p>
+<p>
+<a href="https://github.com/atharvamhaske/gofunc/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/atharvamhaske/gofunc"></a>
+<a href="https://pkg.go.dev/github.com/atharvamhaske/gofunc"><img alt="Go Reference" src="https://pkg.go.dev/badge/github.com/atharvamhaske/gofunc.svg"></a>
+<a href="https://goreportcard.com/report/github.com/atharvamhaske/gofunc"><img alt="Go Report Card" src="https://goreportcard.com/badge/github.com/atharvamhaske/gofunc"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/atharvamhaske/gofunc"></a>
+<a href="https://github.com/atharvamhaske/gofunc/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/atharvamhaske/gofunc"></a>
+</p>
 <p>A local Go runtime laboratory. Capture a workload from the command line, then follow its goroutines, heap growth, and sampled call stacks in a browser.</p>
-<p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a Go execution trace viewer and pprof flame graph viewer that runs in your browser, plus <a href="https://gofunc.xyz/lab/learn">46 labs for learning Go concurrency</a>.</p>
-<p><a href="https://gofunc.xyz/lab">Open the lab</a> · <a href="docs/RUNBOOK.md">Setup guide</a> · <a href="docs/REFERENCE.md">Technical reference</a> · <a href="LICENSE">MIT license</a></p>
+<p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a goroutine visualizer, Go execution trace viewer and pprof flame graph viewer that runs in your browser, an open source alternative to go tool trace, plus <a href="https://gofunc.xyz/lab/learn">46 labs for learning Go concurrency</a> and <a href="https://gofunc.xyz/lab/interview">Golang interview prep</a>.</p>
+<p><a href="https://gofunc.xyz/lab">Open the lab</a> · <a href="docs/RUNBOOK.md">Setup guide</a> · <a href="docs/REFERENCE.md">Technical reference</a> · <a href="https://gofunc.xyz/blog">Blog</a> · <a href="LICENSE">MIT license</a></p>
 </div>
+
+## What is gofunc?
+
+gofunc is a free, open source (MIT) tool that shows what a Go program did while it ran. It reads Go execution traces from `runtime/trace` and pprof profiles, and shows every goroutine on a timeline with its state and wait reason, the G-M-P scheduler, heap growth and garbage collection, and CPU and memory flame graphs. Traces open in the browser at [gofunc.xyz](https://gofunc.xyz) without being uploaded, or in the terminal with `gofunc tui`.
+
+| You want to | Use |
+| --- | --- |
+| Visualize goroutines and see why one is waiting | [Goroutine timeline](https://gofunc.xyz/lab/timeline) |
+| Find a goroutine leak or deadlock | [Goroutine Leak lab](https://gofunc.xyz/labs/goroutine-leak), [walkthrough](https://gofunc.xyz/blog/goroutine-leaks) |
+| See how the Go scheduler places goroutines on processors and threads | [G-M-P view](https://gofunc.xyz/lab/scheduler) |
+| Read CPU and memory pprof profiles | [pprof flame graph viewer](https://gofunc.xyz/lab/profiles) |
+| Compare a run before and after a change | [Compare](https://gofunc.xyz/lab/compare) |
+| Learn Go concurrency or prepare for a Golang interview | [46 labs](https://gofunc.xyz/lab/learn), [interview practice](https://gofunc.xyz/lab/interview) |
+| Observe a running service without a restart | `gofunc attach localhost:6060` |
+| Let Claude Code, Cursor or another AI assistant read your traces | `gofunc mcp`, see [MCP server](https://gofunc.xyz/mcp) |
 
 ## Capture your first trace
 
@@ -219,6 +242,28 @@ Thank you to everyone who starred gofunc.
     <img alt="Star history of gofunc" src="https://api.star-history.com/svg?repos=atharvamhaske/gofunc&type=Date" />
   </picture>
 </a>
+
+## FAQ
+
+### Is gofunc an alternative to go tool trace?
+
+Yes. It opens the same execution traces and adds wait reasons linked to stacks, pprof flame graphs next to the trace, run comparison and guided labs. `go tool trace` still handles user tasks and regions and traces over 64 MiB. See [gofunc vs go tool trace](https://gofunc.xyz/vs/go-tool-trace).
+
+### Does it upload my traces?
+
+No. The browser lab parses traces and profiles locally with a WebAssembly build of the Go parser.
+
+### How do I find a goroutine leak with it?
+
+Capture a trace, then look for goroutines still waiting on `chan send` or `chan receive` at the end of the run, and compare two captures taken minutes apart. The [goroutine leak walkthrough](https://gofunc.xyz/blog/goroutine-leaks) shows a real example and the fix.
+
+### Can I use it for Golang interview prep?
+
+Yes. The [interview practice](https://gofunc.xyz/lab/interview) and [46 labs](https://gofunc.xyz/lab/learn) cover goroutines, channels, mutexes, the scheduler and garbage collection, each with a runnable example.
+
+### Is it free?
+
+Yes, MIT licensed, with no account needed.
 
 ## License
 

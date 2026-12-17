@@ -36,6 +36,7 @@
   --color-diagram-ink: #2563eb;
   --color-diagram-line: #bcd0f7;
   --color-diagram-fill: #eef4ff;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 /* Lab view palette. Light values are the original hard-coded colours; dark swaps each by role. */
 :root {

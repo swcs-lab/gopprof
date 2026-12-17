@@ -1,0 +1,6 @@
+# The browser lab and terminal UI are TypeScript front ends for the Go tool;
+# keep them out of GitHub's language stats so the repo reads as Go.
+web/** linguist-vendored
+tui/** linguist-vendored
+vite.config.ts linguist-vendored
+scripts/*.ts linguist-vendored
