@@ -10,7 +10,7 @@
 <a href="https://github.com/atharvamhaske/gofunc/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/atharvamhaske/gofunc"></a>
 </p>
 <p>A local Go runtime laboratory. Capture a workload from the command line, then follow its goroutines, heap growth, and sampled call stacks in a browser.</p>
-<p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a goroutine visualizer, Go execution trace viewer and pprof flame graph viewer that runs in your browser, an open source alternative to go tool trace, plus <a href="https://gofunc.xyz/lab/learn">46 labs for learning Go concurrency</a> and <a href="https://gofunc.xyz/lab/interview">Golang interview prep</a>.</p>
+<p><a href="https://gofunc.xyz/lab">gofunc.xyz</a> is a goroutine visualizer, Go execution trace viewer and pprof flame graph viewer that runs in your browser, an open source alternative to go tool trace, plus <a href="https://gofunc.xyz/lab/learn">47 labs for learning Go concurrency</a> and <a href="https://gofunc.xyz/lab/interview">Golang interview prep</a>.</p>
 <p><a href="https://gofunc.xyz/lab">Open the lab</a> · <a href="docs/RUNBOOK.md">Setup guide</a> · <a href="docs/REFERENCE.md">Technical reference</a> · <a href="https://gofunc.xyz/blog">Blog</a> · <a href="LICENSE">MIT license</a></p>
 </div>
 
@@ -25,7 +25,7 @@ gofunc is a free, open source (MIT) tool that shows what a Go program did while 
 | See how the Go scheduler places goroutines on processors and threads | [G-M-P view](https://gofunc.xyz/lab/scheduler) |
 | Read CPU and memory pprof profiles | [pprof flame graph viewer](https://gofunc.xyz/lab/profiles) |
 | Compare a run before and after a change | [Compare](https://gofunc.xyz/lab/compare) |
-| Learn Go concurrency or prepare for a Golang interview | [46 labs](https://gofunc.xyz/lab/learn), [interview practice](https://gofunc.xyz/lab/interview) |
+| Learn Go concurrency or prepare for a Golang interview | [47 labs](https://gofunc.xyz/lab/learn), [interview practice](https://gofunc.xyz/lab/interview) |
 | Observe a running service without a restart | `gofunc attach localhost:6060` |
 | Let Claude Code, Cursor or another AI assistant read your traces | `gofunc mcp`, see [MCP server](https://gofunc.xyz/mcp) |
 
@@ -259,7 +259,7 @@ Capture a trace, then look for goroutines still waiting on `chan send` or `chan 
 
 ### Can I use it for Golang interview prep?
 
-Yes. The [interview practice](https://gofunc.xyz/lab/interview) and [46 labs](https://gofunc.xyz/lab/learn) cover goroutines, channels, mutexes, the scheduler and garbage collection, each with a runnable example.
+Yes. The [interview practice](https://gofunc.xyz/lab/interview) and [47 labs](https://gofunc.xyz/lab/learn) cover goroutines, channels, mutexes, the scheduler and garbage collection, each with a runnable example.
 
 ### Is it free?
 

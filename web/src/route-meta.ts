@@ -129,8 +129,36 @@ export function slug(text: string) {
   return out.split('-').filter(Boolean).join('-');
 }
 
+export interface Challenge {
+  id: string;
+  title: string;
+  path: string;
+  url: string;
+  track: string;
+  category: string;
+  why?: string;
+  scenario?: string;
+  challenges?: string[];
+  requirements?: string[];
+  constraints?: string[];
+  selfCorrection?: string[];
+  testCommand?: string;
+}
+
 export const challengeSlug = (challenge: { track: string; title: string }) =>
   `${challenge.track === 'Fly.io' ? 'gossip-glomers' : 'go-kata'}-${slug(challenge.title)}`;
+
+export function challengeTestCommand(
+  challenge: Pick<Challenge, 'path' | 'testCommand'>,
+  trace: boolean,
+): string[] {
+  if (challenge.testCommand?.trim()) {
+    const parts = challenge.testCommand.trim().split(/\s+/);
+    return trace ? parts.filter((arg) => arg !== '-race') : parts;
+  }
+  const target = challenge.path ? `./${challenge.path}` : './...';
+  return ['go', 'test', ...(trace ? [] : ['-race']), target];
+}
 
 export function challengeMeta(challenge: { track: string; title: string; category: string }) {
   const gossip = challenge.track === 'Fly.io';

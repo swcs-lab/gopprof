@@ -6,9 +6,17 @@ import { ArrowUpRight } from 'lucide-react';
 import { IconMagnifierOutline18 as Search } from 'nucleo-ui-essential-outline-18';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import challenges from './challenges.json';
-import { applyMeta, challengeMeta, challengeSlug } from './route-meta';
+import challengesData from './challenges.json';
+import {
+  applyMeta,
+  type Challenge,
+  challengeMeta,
+  challengeSlug,
+  challengeTestCommand,
+} from './route-meta';
 import { CodeBlock } from './ui/code-block';
+
+const challenges: Challenge[] = challengesData;
 
 export function Challenges({
   challengeId,
@@ -21,7 +29,7 @@ export function Challenges({
   repo: string;
   setRepo: (value: string) => void;
   local: boolean;
-  onPrepare: (path: string, trace: boolean) => void;
+  onPrepare: (command: string[], trace: boolean) => void;
 }) {
   const [track, setTrack] = useState('Fly.io'),
     [searchOpen, setSearchOpen] = useState(false),
@@ -139,7 +147,7 @@ export function Challenges({
                   No exercises found. Try a title, track, or category.
                 </Autocomplete.Empty>
                 <Autocomplete.List className="max-h-[min(360px,50dvh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:#d4d4d4_transparent] dark:[scrollbar-color:#404040_transparent]">
-                  {(item: (typeof challenges)[number]) => (
+                  {(item: Challenge) => (
                     <Autocomplete.Item
                       key={item.id}
                       value={item}
@@ -176,11 +184,12 @@ export function Challenges({
           <>Gossip Glomers by Fly.io and Kyle Kingsbury. Validate Go nodes with Maelstrom.</>
         ) : (
           <>
-            Go Katas by MedUnes. Practice idiomatic Go with the upstream exercises.{' '}
+            Go Katas by MedUnes (
             <a href="/go-kata-LICENSE.txt" target="_blank" rel="noreferrer">
               MIT license
             </a>
-            .
+            ) and built-in gofunc exercises. Practice idiomatic Go locally and inspect the execution
+            trace.
           </>
         )}
       </p>
@@ -217,7 +226,7 @@ export function Challenges({
             key={current.id}
           >
             <span className="text-[11px] font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
-              {current.track} / {current.id.split('-')[1]}
+              {current.track} / {current.id.split('-').slice(1).join('-')}
             </span>
             <h2>{current.title}</h2>
             <p className="mt-0 mb-4">
@@ -225,10 +234,12 @@ export function Challenges({
                 ? `Practice ${current.category.toLowerCase()} by implementing a Go node. Read the specification for the required behavior and validation command.`
                 : `Practice ${current.category.toLowerCase()} in your local checkout. Read the exercise requirements, implement your solution, and run its tests.`}
             </p>
-            <a className="button" href={current.url} target="_blank" rel="noreferrer">
-              Read the original challenge
-              <ArrowUpRight size={16} />
-            </a>
+            {current.url && (
+              <a className="button" href={current.url} target="_blank" rel="noreferrer">
+                Read the original challenge
+                <ArrowUpRight size={16} />
+              </a>
+            )}
             {track === 'Fly.io' ? (
               <>
                 <h3>Build and validate locally</h3>
@@ -268,6 +279,120 @@ export function Challenges({
                   These are local Maelstrom exercises. The editor's Run button does not launch a
                   cluster or grade these challenges. Maelstrom result files are not Go runtime
                   traces.
+                </p>
+              </>
+            ) : !current.url ? (
+              <>
+                {current.why && (
+                  <>
+                    <h3>The Why</h3>
+                    <p>{current.why}</p>
+                  </>
+                )}
+                {current.scenario && (
+                  <>
+                    <h3>The Scenario</h3>
+                    <p>{current.scenario}</p>
+                  </>
+                )}
+                {current.challenges && current.challenges.length > 0 && (
+                  <>
+                    <h3>Challenges</h3>
+                    <ul>
+                      {current.challenges.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {current.requirements && current.requirements.length > 0 && (
+                  <>
+                    <h3>Requirements</h3>
+                    <ul>
+                      {current.requirements.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {current.constraints && current.constraints.length > 0 && (
+                  <>
+                    <h3>Constraints</h3>
+                    <ul>
+                      {current.constraints.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {current.selfCorrection && current.selfCorrection.length > 0 && (
+                  <>
+                    <h3>Self-Correction</h3>
+                    <ul>
+                      {current.selfCorrection.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <h3>Work on the exercise</h3>
+                <ol>
+                  <li>Create or open a local Go module for your solution.</li>
+                  <li>Implement the requirements and constraints above with concurrency tests.</li>
+                  <li>
+                    Run the tests under the race detector, then capture a runtime trace with the
+                    controls below.
+                  </li>
+                </ol>
+                <CodeBlock
+                  code={`${challengeTestCommand(current, false).join(' ')}\ngofunc trace -- ${challengeTestCommand(current, true).join(' ')}`}
+                  language="bash"
+                  filename="Terminal"
+                  mode="light"
+                  accent="#171717"
+                  showLineNumbers={false}
+                  className="my-4 min-w-0 max-w-full [&_pre]:w-full! [&_pre]:whitespace-pre-wrap! [&_pre>div>span]:min-w-0 [&_pre>div>span]:[overflow-wrap:anywhere]"
+                />
+                <a
+                  className="mb-4 inline-block text-[11px] text-neutral-500 dark:text-neutral-400 underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200"
+                  href="https://www.rareui.com/components/codeblock"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Code block by Rare UI
+                </a>
+                <div className="form-stack">
+                  <label>
+                    Local kata repository root
+                    <input
+                      value={repo}
+                      onChange={(e) => setRepo(e.target.value)}
+                      placeholder="/absolute/path/to/your-kata"
+                    />
+                  </label>
+                </div>
+                <div className="button-row flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={!local || !repo.trim()}
+                    onClick={() => onPrepare(challengeTestCommand(current, false), false)}
+                  >
+                    Prepare race check
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={!local || !repo.trim()}
+                    onClick={() => onPrepare(challengeTestCommand(current, true), true)}
+                  >
+                    Prepare test trace
+                  </button>
+                </div>
+                <p>
+                  {local
+                    ? 'This opens Repository with the selected test command. Review it, then run.'
+                    : 'Start the local gofunc server to run repository tests. The hosted site can browse exercises and inspect imported captures.'}
                 </p>
               </>
             ) : (
@@ -313,7 +438,7 @@ export function Challenges({
                     type="button"
                     className="button"
                     disabled={!local || !repo.trim()}
-                    onClick={() => onPrepare(current.path, false)}
+                    onClick={() => onPrepare(challengeTestCommand(current, false), false)}
                   >
                     Prepare race check
                   </button>
@@ -321,7 +446,7 @@ export function Challenges({
                     type="button"
                     className="button"
                     disabled={!local || !repo.trim()}
-                    onClick={() => onPrepare(current.path, true)}
+                    onClick={() => onPrepare(challengeTestCommand(current, true), true)}
                   >
                     Prepare test trace
                   </button>

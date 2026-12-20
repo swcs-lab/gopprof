@@ -1744,15 +1744,8 @@ export default function App() {
                           repo={repo}
                           setRepo={setRepo}
                           local={local}
-                          onPrepare={(path, trace) => {
-                            setCommand(
-                              JSON.stringify([
-                                'go',
-                                'test',
-                                ...(trace ? [] : ['-race']),
-                                `./${path}`,
-                              ]),
-                            );
+                          onPrepare={(cmd, trace) => {
+                            setCommand(JSON.stringify(cmd));
                             setEntry('.');
                             setMode(trace ? 'trace' : 'run');
                             setView('Repository');

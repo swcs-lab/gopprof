@@ -176,6 +176,42 @@
     "category": "context cancellation concurrency"
   },
   {
+    "id": "kata-21",
+    "title": "Rate Limiter with time.Ticker",
+    "path": "",
+    "url": "",
+    "track": "go-kata",
+    "category": "context cancellation concurrency",
+    "why": "Calling time.Sleep inside individual worker goroutines does not enforce a global rate—goroutines wake in bursts and overload downstream APIs. Conversely, naive time.Ticker loops leak OS timers and background goroutines when callers cancel or services shut down without stopping the ticker.",
+    "scenario": "You are building a shared outbound dispatcher that sends webhook and payment requests to a rate-limited partner API. Multiple worker goroutines call the limiter concurrently and must be paced centrally at a fixed interval, with small bursts tolerated and immediate cancellation when a request times out or the server shuts down.",
+    "challenges": [
+      "Centralizing admission so concurrent callers share a single steady rate instead of sleeping independently.",
+      "Supporting a bounded burst capacity without letting tokens accumulate unboundedly during idle periods.",
+      "Unblocking waiting callers immediately on context cancellation while avoiding lost tokens or blocked ticker sends.",
+      "Shutting down the underlying time.Ticker cleanly so no background goroutine leaks after Close()."
+    ],
+    "requirements": [
+      "Provide New(interval time.Duration, burst int) *Limiter, Wait(ctx context.Context) error, and Close() methods.",
+      "Allow up to burst immediate calls, then pace sustained calls to at most one admission per interval.",
+      "Return ctx.Err() promptly from Wait(ctx) when ctx is canceled or its deadline expires.",
+      "Stop the underlying time.Ticker and release all internal goroutines on Close(); repeated Close() calls must be safe, and Wait() after Close() must return a sentinel error.",
+      "Include unit tests covering pacing accuracy, concurrent callers, context cancellation, and leak-free shutdown."
+    ],
+    "constraints": [
+      "Use only the Go standard library (time.Ticker, context, channels, sync); do not import golang.org/x/time/rate or third-party limiters.",
+      "Do not use time.Sleep to pace admissions inside Wait().",
+      "Validate invalid inputs (interval <= 0 or burst <= 0) defensively instead of panicking inside time.NewTicker.",
+      "All tests must pass cleanly under go test -race ./... with zero leaked goroutines after Close()."
+    ],
+    "selfCorrection": [
+      "Does your background refill loop exit immediately when Close() is called, even if the token channel is full?",
+      "If ctx is already canceled when a token is available, does Wait(ctx) avoid silently consuming a token or handle cancellation deterministically?",
+      "Is ticker.Stop() guaranteed to run via defer on every exit path?",
+      "When you capture a trace in gofunc, do waiting goroutines show evenly spaced chan receive waits and zero lingering limiter goroutines after Close()?"
+    ],
+    "testCommand": "go test -race ./..."
+  },
+  {
     "id": "kata-02",
     "title": "Concurrent Map with Sharded Locks",
     "path": "02-performance-allocation/02-concurrent-map-with-sharded-locks",
