@@ -319,6 +319,35 @@
     ]
   },
   {
+    "id": "select-timeout",
+    "title": "select with a timeout",
+    "category": "Channels",
+    "description": "A select waits for a result or a timer, whichever is ready first. Giving up on a result does not stop the goroutine producing it.",
+    "question": "What happens to the worker when the timeout case wins?",
+    "answer": "It keeps running. A buffered result channel lets its send finish, and a context lets it stop early. With an unbuffered channel it blocks on the send forever and leaks.",
+    "diagram": "result / timeout → select",
+    "prerequisites": [
+      "select"
+    ],
+    "variants": {
+      "minimal": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\twait(\"fast\", time.Duration(delayMS)*time.Millisecond)\n\twait(\"slow\", time.Second)\n}\n\nfunc wait(name string, work time.Duration) {\n\tresult := make(chan string, 1)\n\tgo func() {\n\t\ttime.Sleep(work)\n\t\tresult <- \"done\"\n\t}()\n\tselect {\n\tcase v := <-result:\n\t\tfmt.Println(name, \"result\", v)\n\tcase <-time.After(500 * time.Millisecond):\n\t\tfmt.Println(name, \"timed out\")\n\t}\n}\n",
+      "production": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\t\"os/signal\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\tctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n\tdefer cancel()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\twait(ctx, \"fast\", time.Duration(delayMS)*time.Millisecond)\n\twait(ctx, \"slow\", time.Second)\n}\n\nfunc wait(ctx context.Context, name string, work time.Duration) {\n\tctx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)\n\tdefer cancel()\n\tresult := make(chan string, 1)\n\tdone := make(chan struct{})\n\tgo func() {\n\t\tdefer close(done)\n\t\tselect {\n\t\tcase <-time.After(work):\n\t\t\tresult <- \"done\"\n\t\tcase <-ctx.Done():\n\t\t}\n\t}()\n\tselect {\n\tcase v := <-result:\n\t\tfmt.Println(name, \"result\", v)\n\tcase <-ctx.Done():\n\t\tfmt.Println(name, \"timed out:\", ctx.Err())\n\t}\n\t<-done\n}\n",
+      "broken": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\nconst jobs = 8\nconst workers = 3\nconst buffer = 2\nconst delayMS = 8\n\nfunc main() {\n\tctx := context.Background()\n\trun(ctx)\n}\n\nfunc run(ctx context.Context) {\n\twait(\"fast\", time.Duration(delayMS)*time.Millisecond)\n\twait(\"slow\", time.Second)\n\ttime.Sleep(time.Second)\n\tfmt.Println(\"goroutines still alive:\", runtime.NumGoroutine())\n}\n\nfunc wait(name string, work time.Duration) {\n\tresult := make(chan string)\n\tgo func() {\n\t\ttime.Sleep(work)\n\t\tresult <- \"done\"\n\t}()\n\tselect {\n\tcase v := <-result:\n\t\tfmt.Println(name, \"result\", v)\n\tcase <-time.After(500 * time.Millisecond):\n\t\tfmt.Println(name, \"timed out\")\n\t}\n}\n"
+    },
+    "productionNote": "Uses a context deadline per call, so the worker observes the same timeout as the caller and is joined before returning.",
+    "experiments": [
+      "Change jobs, workers, buffer, and delay where used by this source.",
+      "Compare repeated captures with GOMAXPROCS 1 and 4.",
+      "Run the broken variant, identify the missing guarantee, then repair it locally."
+    ],
+    "exercise": "Explain the behavior using a specific source line and collected evidence. What happens to the worker when the timeout case wins?",
+    "references": [
+      "https://go.dev/ref/spec#Select_statements",
+      "https://pkg.go.dev/time#After",
+      "https://pkg.go.dev/context#WithTimeout"
+    ]
+  },
+  {
     "id": "worker-pool",
     "title": "Worker Pool",
     "category": "Core Patterns",

@@ -57,6 +57,9 @@ func TestNewPatternBehavior(t *testing.T) {
 		{"decorator", "minimal", "deadline true"},
 		{"decorator", "production", "deadline preserved context deadline exceeded"},
 		{"decorator", "broken", "caller received <nil> deadline false"},
+		{"select-timeout", "minimal", "slow timed out"},
+		{"select-timeout", "production", "slow timed out: context deadline exceeded"},
+		{"select-timeout", "broken", "goroutines still alive: 2"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.id+"/"+tc.variant, func(t *testing.T) {

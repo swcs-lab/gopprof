@@ -13,7 +13,7 @@ func TestCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(all) != 46 {
+	if len(all) != 47 {
 		t.Fatalf("catalog size=%d", len(all))
 	}
 	seen := map[string]bool{}

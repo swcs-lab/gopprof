@@ -13,18 +13,22 @@ import {
   publishedPosts,
   tagSlug,
 } from './web/src/blog/parse.ts';
-import challenges from './web/src/challenges.json' with { type: 'json' };
+import challengesData from './web/src/challenges.json' with { type: 'json' };
 import { type Comparison, comparisons } from './web/src/compare-content.ts';
 import {
   blogMeta,
   blogTagMeta,
+  type Challenge,
   challengeMeta,
   challengeSlug,
+  challengeTestCommand,
   labMeta,
   pageMeta,
   pagePaths,
 } from './web/src/route-meta.ts';
 import { comparison, pageCopy } from './web/src/seo-content.ts';
+
+const challenges: Challenge[] = challengesData;
 
 type Meta = ReturnType<typeof pageMeta>;
 type Page = {
@@ -223,9 +227,12 @@ function labPage(lab: (typeof labs)[number]): Page {
   };
 }
 
-function challengePage(challenge: (typeof challenges)[number]): Page {
+function challengePage(challenge: Challenge): Page {
   const meta = challengeMeta(challenge);
   const gossip = challenge.track === 'Fly.io';
+  const inlineKata = !gossip && !challenge.url;
+  const raceCmd = challengeTestCommand(challenge, false).join(' ');
+  const traceCmd = challengeTestCommand(challenge, true).join(' ');
   const steps = gossip
     ? [
         'Follow the Fly.io setup guide to install Maelstrom and its dependencies.',
@@ -233,21 +240,48 @@ function challengePage(challenge: (typeof challenges)[number]): Page {
         "Build your node and run the evaluation command from the challenge's specification, then read Maelstrom's results.",
         'Capture a Go execution trace or pprof profile from each instrumented node, import them into gofunc, and use the Distributed view to follow request IDs.',
       ]
-    : [
-        `Clone the exercises: git clone https://github.com/MedUnes/go-kata.git, then open ${challenge.path}.`,
-        'Read its README for the requirements and write your solution.',
-        `Run the tests with the race detector: go test -race ./${challenge.path}.`,
-        `Capture a trace of the tests with gofunc trace -dir go-kata -- go test ./${challenge.path} and inspect goroutines, waits and leaks in the lab.`,
-      ];
+    : inlineKata
+      ? [
+          'Create or open a local Go module (go mod init example.com/kata) and implement the requirements.',
+          `Run the tests with the race detector: ${raceCmd}.`,
+          `Capture a trace of the tests with gofunc trace -- ${traceCmd} and inspect goroutines, waits and leaks in the lab.`,
+        ]
+      : [
+          `Clone the exercises: git clone https://github.com/MedUnes/go-kata.git, then open ${challenge.path}.`,
+          'Read its README for the requirements and write your solution.',
+          `Run the tests with the race detector: go test -race ./${challenge.path}.`,
+          `Capture a trace of the tests with gofunc trace -dir go-kata -- go test ./${challenge.path} and inspect goroutines, waits and leaks in the lab.`,
+        ];
   const related = challenges.filter(
     (item) => item.category === challenge.category && item.id !== challenge.id,
   );
-  const parts = [
-    `<h1>${escapeHTML(meta.name)}</h1>`,
-    `<p>${escapeHTML(meta.description)}</p>`,
-    `<p>Read the full challenge statement at <a href="${escapeHTML(challenge.url)}">${escapeHTML(challenge.url)}</a>.</p>`,
+  const parts = [`<h1>${escapeHTML(meta.name)}</h1>`, `<p>${escapeHTML(meta.description)}</p>`];
+  if (challenge.url) {
+    parts.push(
+      `<p>Read the full challenge statement at <a href="${escapeHTML(challenge.url)}">${escapeHTML(challenge.url)}</a>.</p>`,
+    );
+  }
+  if (challenge.why) {
+    parts.push(`<h2>The Why</h2><p>${escapeHTML(challenge.why)}</p>`);
+  }
+  if (challenge.scenario) {
+    parts.push(`<h2>The Scenario</h2><p>${escapeHTML(challenge.scenario)}</p>`);
+  }
+  if (challenge.challenges?.length) {
+    parts.push(`<h2>Challenges</h2>${list(challenge.challenges.map(escapeHTML))}`);
+  }
+  if (challenge.requirements?.length) {
+    parts.push(`<h2>Requirements</h2>${list(challenge.requirements.map(escapeHTML))}`);
+  }
+  if (challenge.constraints?.length) {
+    parts.push(`<h2>Constraints</h2>${list(challenge.constraints.map(escapeHTML))}`);
+  }
+  if (challenge.selfCorrection?.length) {
+    parts.push(`<h2>Self-Correction</h2>${list(challenge.selfCorrection.map(escapeHTML))}`);
+  }
+  parts.push(
     `<h2>Practise it with gofunc</h2><ol>${steps.map((step) => `<li>${escapeHTML(step)}</li>`).join('')}</ol>`,
-  ];
+  );
   if (related.length)
     parts.push(
       `<h2>More ${escapeHTML(challenge.category)} challenges</h2>`,
@@ -263,7 +297,7 @@ function challengePage(challenge: (typeof challenges)[number]): Page {
     body: parts.join(''),
     schema: [breadcrumbs(path, meta)],
     lastmod: lastModified('web/src/challenges.json'),
-    text: meta.description,
+    text: challenge.scenario ?? meta.description,
   };
 }
 

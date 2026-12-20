@@ -376,8 +376,8 @@ export const pageCopy: Record<string, PageCopy> = {
   },
   '/lab/challenges': {
     body: [
-      'Challenges collects practice exercises you solve locally and then inspect in gofunc: the Fly.io Gossip Glomers distributed systems challenges, from Echo to Kafka-style logs and transactions, and Go Katas on context cancellation, worker pools, allocation and HTTP clients.',
-      'Each challenge links to its original statement. Work on it in your editor, run its tests through Repository with a trace, and inspect the result.',
+      'Challenges collects practice exercises you solve locally and then inspect in gofunc: the Fly.io Gossip Glomers distributed systems challenges, from Echo to Kafka-style logs and transactions, and Go Katas on context cancellation, worker pools, rate limiting, allocation and HTTP clients.',
+      'Work on an exercise in your editor, run its tests through Repository with a race check or trace, and inspect the result.',
     ],
     faq: [
       [
@@ -386,16 +386,17 @@ export const pageCopy: Record<string, PageCopy> = {
       ],
       [
         'Where can I practise Go worker pools and context cancellation?',
-        'The Go Katas track includes a worker pool with backpressure, a rate-limited fan-out client, a leak-free scheduler and graceful shutdown.',
+        'The Go Katas track includes a worker pool with backpressure, a rate-limited fan-out client, a time.Ticker rate limiter, a leak-free scheduler and graceful shutdown.',
       ],
       [
         'Are the challenges free?',
-        'Yes. Both tracks are free and hosted by their authors; gofunc links to them.',
+        'Yes. Both tracks are free; upstream challenges are hosted by their authors and built-in Go katas live directly in the lab.',
       ],
     ],
     related: [
       '/challenges/gossip-glomers-echo',
       '/challenges/go-kata-worker-pool-with-backpressure-and-errors-join',
+      '/challenges/go-kata-rate-limiter-with-time-ticker',
       '/lab/interview',
       '/lab/learn',
     ],
